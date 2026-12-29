@@ -1,0 +1,427 @@
+/* ==========================================================================
+   PISTACHO · Style A: Quiet Luxury / Swiss Gallery (静奢白金 · 瑞士画廊风)
+   Zero External CDN · Mainland China Direct · iOS & Android App Ready
+   ========================================================================== */
+
+:root {
+  --ivory-bg: #F8F6F2;
+  --ivory-card: #FFFFFF;
+  --ivory-subtle: #F1EDE5;
+  --ivory-hover: #FAF8F4;
+  --ink-primary: #1A1A18;
+  --ink-secondary: #6E6A63;
+  --ink-muted: #9A958C;
+  --hairline: #E6E0D4;
+  --hairline-strong: #D4CBB9;
+  --gold: #B5945B;
+  --gold-soft: #FAF7F0;
+  --gold-dark: #8E703E;
+  --gold-light: #E2C792;
+  --danger: #9B2C2C;
+  --success: #2D5A43;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+html {
+  background-color: var(--ivory-bg);
+  color: var(--ink-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--ivory-bg) !important;
+  color: var(--ink-primary) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(68px + var(--safe-bottom));
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 2rem;
+  }
+}
+
+/* Luxury Serif Display Typography */
+.font-serif-luxury,
+h1,
+h2 {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  letter-spacing: 0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Global Quiet Luxury Overrides for Legacy Utility Classes
+   (Modern, flat, hairline-bordered, zero garish indigo/heavy shadows)
+   -------------------------------------------------------------------------- */
+.bg-gray-100,
+.bg-gray-50 {
+  background-color: var(--ivory-bg) !important;
+}
+
+.bg-white {
+  background-color: var(--ivory-card) !important;
+}
+
+.shadow-lg,
+.shadow-xl,
+.shadow-2xl,
+.shadow-md,
+.shadow-sm,
+.shadow {
+  box-shadow: none !important;
+}
+
+/* Primary Buttons: Obsidian Ink -> Champagne Gold Dark on Hover */
+.bg-indigo-600,
+.bg-indigo-700,
+.bg-blue-600 {
+  background-color: var(--ink-primary) !important;
+  color: var(--ivory-bg) !important;
+  border: 1px solid var(--ink-primary) !important;
+  border-radius: 2px !important;
+  letter-spacing: 0.06em;
+  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.bg-indigo-600:hover,
+.bg-indigo-700:hover,
+.bg-blue-600:hover {
+  background-color: var(--gold-dark) !important;
+  border-color: var(--gold-dark) !important;
+}
+
+/* Emerald / Green CTAs -> Champagne Gold Luxury Accent */
+.bg-emerald-500,
+.bg-emerald-600,
+.bg-green-500,
+.bg-green-600 {
+  background-color: var(--gold-dark) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--gold-dark) !important;
+  border-radius: 2px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.bg-emerald-500:hover,
+.bg-emerald-600:hover,
+.bg-green-500:hover,
+.bg-green-600:hover {
+  background-color: var(--ink-primary) !important;
+  border-color: var(--ink-primary) !important;
+}
+
+/* Text Indigo -> Champagne Gold Dark */
+.text-indigo-600,
+.text-indigo-700,
+.text-indigo-800 {
+  color: var(--gold-dark) !important;
+}
+
+.text-indigo-200 {
+  color: var(--gold-light) !important;
+}
+
+.bg-indigo-50,
+.bg-indigo-100 {
+  background-color: var(--gold-soft) !important;
+  color: var(--gold-dark) !important;
+}
+
+.border-gray-200,
+.border-gray-300,
+.border-slate-200,
+.border-indigo-100 {
+  border-color: var(--hairline) !important;
+}
+
+.text-gray-800,
+.text-gray-900,
+.text-slate-800 {
+  color: var(--ink-primary) !important;
+}
+
+.text-gray-600,
+.text-gray-700,
+.text-slate-600 {
+  color: var(--ink-secondary) !important;
+}
+
+.text-gray-400,
+.text-gray-500,
+.text-slate-500 {
+  color: var(--ink-muted) !important;
+}
+
+/* Flat Crisp Inputs & Selects */
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  background-color: var(--ivory-card) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: 2px !important;
+  color: var(--ink-primary) !important;
+  transition: border-color 0.2s ease !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 1px var(--gold) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Navigation Bar (Swiss Gallery Header)
+   -------------------------------------------------------------------------- */
+.lux-nav {
+  background-color: rgba(248, 246, 242, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 1.5rem;
+}
+
+.lux-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.lux-nav-link:hover {
+  color: var(--ink-primary);
+}
+
+.lux-nav-link-active {
+  color: var(--ink-primary) !important;
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--gold) !important;
+}
+
+.lux-cta-rate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 1.15rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background-color: var(--ink-primary);
+  color: var(--ivory-bg) !important;
+  border: 1px solid var(--ink-primary);
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+
+.lux-cta-rate:hover {
+  background-color: var(--gold-dark);
+  border-color: var(--gold-dark);
+}
+
+/* Language Switcher Pills */
+.lang-button {
+  padding: 3px 8px !important;
+  margin: 0 2px !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: 2px !important;
+  background-color: var(--ivory-card) !important;
+  color: var(--ink-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em;
+  transition: all 0.2s ease !important;
+}
+
+.lang-button:hover {
+  border-color: var(--gold) !important;
+  color: var(--ink-primary) !important;
+}
+
+.lang-button.active {
+  background-color: var(--ink-primary) !important;
+  border-color: var(--ink-primary) !important;
+  color: var(--ivory-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Gallery Rating Cards & P-I-S-T-A-C-H-O Grade Badges
+   -------------------------------------------------------------------------- */
+.rating-card {
+  background-color: var(--ivory-card) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  transition: border-color 0.22s ease, transform 0.22s ease !important;
+}
+
+.rating-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold) !important;
+  box-shadow: none !important;
+}
+
+.lux-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--gold);
+  background: linear-gradient(135deg, #FAF7F0 0%, #F2EBDD 100%);
+  color: var(--gold-dark);
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.lux-grade-badge-p {
+  background: var(--ink-primary);
+  color: var(--gold-light);
+  border-color: var(--gold);
+}
+
+.pinned-indicator {
+  background-color: var(--ink-primary) !important;
+  color: var(--gold-light) !important;
+  border: 1px solid var(--gold) !important;
+  border-radius: 2px !important;
+  letter-spacing: 0.08em;
+}
+
+/* Quiet Luxury Editorial Hero */
+.lux-hero {
+  background-color: var(--ivory-card);
+  border: 1px solid var(--hairline);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.lux-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lux-eyebrow::after {
+  content: "";
+  display: inline-block;
+  width: 2rem;
+  height: 1px;
+  background-color: var(--gold);
+}
+
+/* Flavor Tag Buttons */
+.flavor-btn {
+  border: 1px solid var(--hairline) !important;
+  border-radius: 2px !important;
+  background-color: var(--ivory-card) !important;
+  color: var(--ink-secondary) !important;
+}
+
+.flavor-btn:hover:not(.selected) {
+  border-color: var(--gold) !important;
+  color: var(--ink-primary) !important;
+  background-color: var(--gold-soft) !important;
+}
+
+.flavor-btn.selected {
+  background-color: var(--ink-primary) !important;
+  color: var(--gold-light) !important;
+  border-color: var(--ink-primary) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile App Native Bottom TabBar (iOS / Android Capacitor + Mobile Web)
+   -------------------------------------------------------------------------- */
+.lux-mobile-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--hairline);
+  padding-bottom: var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .lux-mobile-tabbar {
+    display: none;
+  }
+}
+
+.lux-tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  position: relative;
+}
+
+.lux-tab-item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+}
+
+.lux-tab-item.active {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.lux-tab-item.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 2px;
+  background-color: var(--gold);
+}
+
+.lux-tab-item-rate {
+  color: var(--gold-dark);
+  font-weight: 600;
+}
+
+.lux-tab-dot {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 14px);
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--danger);
+}

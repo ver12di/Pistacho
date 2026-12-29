@@ -49,15 +49,6 @@ function applyLinkState(link, isActive) {
     if (targetClasses.length) {
         link.classList.add(...targetClasses);
     }
-    if (link.dataset.navTarget === 'rate') {
-        // Ensure button styling stays consistent across breakpoints
-        if (!link.classList.contains('mx-0')) {
-            link.classList.add('mx-0');
-        }
-        if (!link.classList.contains('sm:mx-2')) {
-            link.classList.add('sm:mx-2');
-        }
-    }
 }
 
 function getStoredUserRole() {
@@ -77,27 +68,25 @@ function getStoredUserRole() {
 function applyAdminLinks(nav, userRole) {
     const configLink = nav.querySelector('#config-admin-link');
     const userManagementLink = nav.querySelector('#user-management-link');
+    const mobileConfigLink = nav.querySelector('[data-mobile-admin="config"]');
+    const mobileRolesLink = nav.querySelector('[data-mobile-admin="roles"]');
 
-    if (configLink) {
-        configLink.classList.add('hidden');
-    }
-    if (userManagementLink) {
-        userManagementLink.classList.add('hidden');
-    }
+    [configLink, userManagementLink, mobileConfigLink, mobileRolesLink].forEach(el => {
+        if (el) el.classList.add('hidden');
+    });
 
-    if (!userRole) {
-        return;
-    }
+    if (!userRole) return;
 
     const isAdmin = userRole === 'admin' || userRole === 'super_admin';
     const isSuperAdmin = userRole === 'super_admin';
 
-    if (isAdmin && configLink) {
-        configLink.classList.remove('hidden');
+    if (isAdmin) {
+        if (configLink) configLink.classList.remove('hidden');
+        if (mobileConfigLink) mobileConfigLink.classList.remove('hidden');
     }
-
-    if (isSuperAdmin && userManagementLink) {
-        userManagementLink.classList.remove('hidden');
+    if (isSuperAdmin) {
+        if (userManagementLink) userManagementLink.classList.remove('hidden');
+        if (mobileRolesLink) mobileRolesLink.classList.remove('hidden');
     }
 }
 
@@ -119,74 +108,112 @@ function configureLanguageControls(nav, mode) {
     const flagContainer = nav.querySelector('#language-flags');
     const switcher = nav.querySelector('#language-switcher');
 
-    if (flagContainer) {
-        flagContainer.classList.remove('hidden');
-    }
-    if (switcher) {
-        switcher.classList.remove('hidden');
-    }
+    if (flagContainer) flagContainer.classList.remove('hidden');
+    if (switcher) switcher.classList.remove('hidden');
 
     switch (mode) {
         case 'switcher':
-            if (flagContainer) {
-                flagContainer.classList.add('hidden');
-            }
+            if (flagContainer) flagContainer.classList.add('hidden');
             break;
         case 'both':
-            // Show both controls
             break;
         case 'flags':
         default:
-            if (switcher) {
-                switcher.classList.add('hidden');
-            }
+            if (switcher) switcher.classList.add('hidden');
             break;
     }
 }
 
 function setupMobileToggle(nav) {
     const toggle = nav.querySelector('#menu-toggle');
-    const linksContainer = nav.querySelector('#nav-links');
-    if (!toggle || !linksContainer) {
-        return;
-    }
-
-    const mobileClasses = ['flex', 'flex-col', 'gap-2', 'mt-4'];
+    const drawer = nav.querySelector('#mobile-nav-drawer');
+    if (!toggle || !drawer) return;
 
     toggle.addEventListener('click', () => {
-        const isHidden = linksContainer.classList.toggle('hidden');
-        if (!isHidden) {
-            linksContainer.classList.add(...mobileClasses);
-            toggle.setAttribute('aria-expanded', 'true');
-        } else {
-            linksContainer.classList.remove(...mobileClasses);
-            toggle.setAttribute('aria-expanded', 'false');
-        }
+        const isHidden = drawer.classList.toggle('hidden');
+        drawer.classList.toggle('flex', !isHidden);
+        toggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
     });
+}
+
+function injectMobileTabBar(activeTarget) {
+    if (document.getElementById('pistacho-mobile-tabbar')) return;
+
+    const tabbar = document.createElement('nav');
+    tabbar.id = 'pistacho-mobile-tabbar';
+    tabbar.className = 'lux-mobile-tabbar';
+    tabbar.setAttribute('aria-label', 'Mobile Navigation');
+
+    const tabs = [
+        {
+            target: 'index',
+            href: '/index.html',
+            i18n: 'nav.community',
+            label: '画廊',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
+        },
+        {
+            target: 'certified',
+            href: '/certified.html',
+            i18n: 'nav.certified',
+            label: '认证',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.8l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2z"/></svg>'
+        },
+        {
+            target: 'rate',
+            href: '/rate.html',
+            i18n: 'nav.rate',
+            label: '品鉴',
+            isRate: true,
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>'
+        },
+        {
+            target: 'history',
+            href: '/history.html',
+            i18n: 'nav.myRatings',
+            label: '我的',
+            hasDot: true,
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+        }
+    ];
+
+    tabbar.innerHTML = tabs.map(t => {
+        const cls = [
+            'lux-tab-item',
+            activeTarget === t.target ? 'active' : '',
+            t.isRate ? 'lux-tab-item-rate' : ''
+        ].filter(Boolean).join(' ');
+        const dot = t.hasDot ? '<span data-tab-unread-dot class="lux-tab-dot hidden" aria-hidden="true"></span>' : '';
+        return `<a href="${t.href}" class="${cls}" ${activeTarget === t.target ? 'aria-current="page"' : ''}>${t.icon}<span data-i18n="${t.i18n}">${t.label}</span>${dot}</a>`;
+    }).join('');
+
+    document.body.appendChild(tabbar);
 }
 
 function initializeUnreadCommentsIndicator(nav) {
     const indicator = nav.querySelector('[data-nav-unread-indicator]');
-    if (!indicator) {
-        return;
-    }
-
     const updateIndicator = (hasUnread) => {
-        if (hasUnread) {
-            indicator.classList.remove('hidden');
-            indicator.classList.add('inline-flex');
-            indicator.setAttribute('aria-hidden', 'false');
-        } else {
-            indicator.classList.add('hidden');
-            indicator.classList.remove('inline-flex');
-            indicator.setAttribute('aria-hidden', 'true');
+        if (indicator) {
+            if (hasUnread) {
+                indicator.classList.remove('hidden');
+                indicator.classList.add('inline-flex');
+                indicator.setAttribute('aria-hidden', 'false');
+            } else {
+                indicator.classList.add('hidden');
+                indicator.classList.remove('inline-flex');
+                indicator.setAttribute('aria-hidden', 'true');
+            }
+        }
+        const mobileDot = document.querySelector('[data-tab-unread-dot]');
+        if (mobileDot) {
+            mobileDot.classList.toggle('hidden', !hasUnread);
         }
     };
 
     const stored = readSessionStorage('hasUnreadComments');
     if (stored !== null) {
         updateIndicator(stored === 'true');
-    } else {
+    } else if (indicator) {
         indicator.setAttribute('aria-hidden', 'true');
     }
 
@@ -208,23 +235,18 @@ async function checkUnreadComments(updateIndicator) {
     try {
         token = sessionStorage.getItem('accessToken');
     } catch (error) {
-        console.warn('[navbar] Unable to access sessionStorage for token:', error);
         token = null;
     }
 
     if (!token) {
         writeSessionStorage('hasUnreadComments', 'false');
         updateIndicator(false);
-        if (previousStatus) {
-            dispatchUnreadStatus(false);
-        }
+        if (previousStatus) dispatchUnreadStatus(false);
         return;
     }
 
     try {
-        const apiUrl = new URL('/api/comments', window.location.origin);
-        apiUrl.searchParams.set('owned', 'true');
-        const response = await fetch(apiUrl, {
+        const response = await fetch('/api/comments?owned=true', {
             headers: { 'Authorization': `Bearer ${token}` },
             cache: 'no-store'
         });
@@ -235,9 +257,7 @@ async function checkUnreadComments(updateIndicator) {
                 removeSessionStorage('userInfo');
                 writeSessionStorage('hasUnreadComments', 'false');
                 updateIndicator(false);
-                if (previousStatus) {
-                    dispatchUnreadStatus(false);
-                }
+                if (previousStatus) dispatchUnreadStatus(false);
                 return;
             }
             throw new Error(`HTTP ${response.status}`);
@@ -256,37 +276,31 @@ async function checkUnreadComments(updateIndicator) {
 }
 
 async function fetchNavbarHtml() {
-    if (cachedNavbarHtml) {
-        return cachedNavbarHtml;
+    if (cachedNavbarHtml) return cachedNavbarHtml;
+    const response = await fetch(NAVBAR_URL, { cache: 'no-cache' });
+    if (!response.ok) {
+        throw new Error(`Failed to load navbar: ${response.status} ${response.statusText}`);
     }
-    try {
-        const response = await fetch(NAVBAR_URL, { cache: 'no-cache' });
-        if (!response.ok) {
-            throw new Error(`Failed to load navbar: ${response.status} ${response.statusText}`);
-        }
-        cachedNavbarHtml = await response.text();
-        return cachedNavbarHtml;
-    } catch (error) {
-        console.error('[navbar] Unable to load shared navigation:', error);
-        throw error;
-    }
+    cachedNavbarHtml = await response.text();
+    return cachedNavbarHtml;
 }
 
 async function insertNavbars() {
     const placeholders = document.querySelectorAll('[data-include-nav]');
-    if (!placeholders.length) {
-        return;
-    }
+    if (!placeholders.length) return;
 
     let html;
     try {
         html = await fetchNavbarHtml();
     } catch (error) {
+        console.error('[navbar] Unable to load shared navigation:', error);
         return;
     }
 
+    let firstActive = '';
     placeholders.forEach(placeholder => {
         const activeTarget = placeholder.dataset.active || '';
+        if (!firstActive) firstActive = activeTarget;
         const languageMode = placeholder.dataset.language || 'flags';
         const nav = parseHtml(html);
 
@@ -294,9 +308,9 @@ async function insertNavbars() {
         configureLanguageControls(nav, languageMode);
         applyAdminLinks(nav, getStoredUserRole());
         setupMobileToggle(nav);
-        initializeUnreadCommentsIndicator(nav);
-
         placeholder.replaceWith(nav);
+        injectMobileTabBar(activeTarget);
+        initializeUnreadCommentsIndicator(nav);
     });
 
     document.dispatchEvent(new CustomEvent('navbar:loaded'));

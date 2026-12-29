@@ -1,0 +1,27 @@
+{
+  "name": "pistacho-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Pistacho Quiet Luxury Cigar Tasting Community (Web + iOS + Android via Capacitor)",
+  "scripts": {
+    "prepare:app": "node scripts/prepare-capacitor.mjs",
+    "cap:sync": "npm run prepare:app && npx cap sync",
+    "cap:ios": "npm run cap:sync && npx cap open ios",
+    "cap:android": "npm run cap:sync && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/browser": "^6.0.0",
+    "@capacitor/camera": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/share": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  }
+}

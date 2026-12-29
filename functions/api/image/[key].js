@@ -59,7 +59,8 @@ export async function onRequestGet(context) {
 
                 if (resizedResponse && resizedResponse.ok) {
                     const headers = new Headers(resizedResponse.headers);
-                    headers.set('cache-control', 'public, max-age=86400');
+                    headers.set('cache-control', 'public, max-age=31536000, immutable');
+                    headers.set('Vary', 'Accept');
                     headers.set('Access-Control-Allow-Origin', '*');
                     return new Response(resizedResponse.body, {
                         status: resizedResponse.status,
@@ -80,9 +81,10 @@ export async function onRequestGet(context) {
         object.writeHttpMetadata(headers);
         // 添加 ETag 用于浏览器缓存
         headers.set('etag', object.httpEtag);
-        // (可选) 添加更长的浏览器缓存时间, e.g., 缓存 1 天
-        headers.set('cache-control', 'public, max-age=86400');
-        // 添加 CORS 头部以允许跨域访问
+        // UUID 文件名不可变，开启 1 年强缓存，提升大陆与移动端 App 二次加载速度
+        headers.set('cache-control', 'public, max-age=31536000, immutable');
+        headers.set('Vary', 'Accept');
+        // 添加 CORS 头部以允许跨域访问（支持 Canvas 分享长图生成）
         headers.set('Access-Control-Allow-Origin', '*');
 
         // 5. 将图片数据流式传输回客户端

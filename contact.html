@@ -6,10 +6,12 @@
     <meta name="description" content="Pistacho 站内留言给管理员的联系方式页面" data-i18n="contactPage.metaDescription" data-i18n-attr="content">
     <title data-i18n="contactPage.pageTitle">联系管理员 - Pistacho</title>
     <link rel="icon" type="image/png" href="Certifiedstamp.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/i18next/i18next.min.js"></script>
-    <script src="https://unpkg.com/i18next-http-backend/i18nextHttpBackend.min.js"></script>
-    <script src="https://unpkg.com/i18next-browser-languagedetector/i18nextBrowserLanguageDetector.min.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#F8F6F2">
+    <link rel="stylesheet" href="styles/tailwind.min.css">
+    <link rel="stylesheet" href="styles/pistacho-luxury.css">
+    <script src="scripts/app-bridge.js"></script>
+    <script src="scripts/i18n-local.js"></script>
     <script type="module" src="scripts/navbar.js"></script>
     <style>
         .lang-button {
@@ -34,12 +36,13 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 font-sans">
+<body class="bg-[#F8F6F2] font-sans">
+    <div data-include-nav data-active="contact" data-language="flags"></div>
     <div class="main-container mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-        <div data-include-nav data-active="contact" data-language="flags"></div>
 
         <main class="space-y-6">
-            <section class="rounded-2xl border border-indigo-100/70 bg-white/95 p-6 shadow-md backdrop-blur">
+            <section class="border border-[#E6E0D4] bg-white p-6 sm:p-8">
+                <div class="lux-eyebrow mb-2">Concierge</div>
                 <div class="space-y-2">
                     <h1 class="text-2xl font-semibold text-slate-800" data-i18n="contactPage.title">联系社区管理员</h1>
                     <p class="text-sm text-slate-600" data-i18n="contactPage.description">如果你在使用 Pistacho 时遇到问题或有任何建议，可以在这里留言联系我们的管理员。请留下你的邮箱以便我们回复。</p>

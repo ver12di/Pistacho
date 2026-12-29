@@ -1,0 +1,22 @@
+{
+  "name": "Pistacho 雪茄品鉴社区",
+  "short_name": "Pistacho",
+  "description": "Pistacho 专业雪茄品鉴评分与分享社区",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#F8F6F2",
+  "theme_color": "#F8F6F2",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/Certifiedstamp.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Certifiedstamp.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

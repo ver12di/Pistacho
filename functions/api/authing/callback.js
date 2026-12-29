@@ -102,8 +102,20 @@ export async function onRequestPost(context) {
         if (!code) {
             return new Response(JSON.stringify({ error: 'Authorization code is missing.' }), { status: 400 });
         }
-        // **新增**: 校验前端传来的 redirect_uri 是否有效
-        if (!redirect_uri || !redirect_uri.startsWith(new URL(request.url).origin)) {
+        // **新增**: 校验前端传来的 redirect_uri 是否有效（兼容 Web 与 iOS/Android Capacitor App）
+        const allowedRedirectPrefixes = [
+            new URL(request.url).origin,
+            'https://pista-cho.com',
+            'https://www.pista-cho.com',
+            'capacitor://localhost',
+            'ionic://localhost',
+            'pistacho://callback',
+            'https://localhost',
+            'http://localhost'
+        ];
+        const isRedirectAllowed = typeof redirect_uri === 'string' &&
+            allowedRedirectPrefixes.some(prefix => redirect_uri.startsWith(prefix));
+        if (!isRedirectAllowed) {
              console.warn(`[Auth Callback] Invalid or missing redirect_uri from frontend: ${redirect_uri}`);
              return new Response(JSON.stringify({ error: 'Invalid redirect URI provided by client.' }), { status: 400 });
         }

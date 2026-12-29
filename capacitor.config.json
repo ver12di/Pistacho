@@ -1,0 +1,23 @@
+{
+  "appId": "com.pistacho.app",
+  "appName": "Pistacho",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "allowNavigation": [
+      "pista-cho.com",
+      "www.pista-cho.com",
+      "api.pista-cho.com",
+      "*.authing.cn"
+    ]
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#F8F6F2"
+  },
+  "android": {
+    "backgroundColor": "#F8F6F2",
+    "allowMixedContent": false
+  }
+}

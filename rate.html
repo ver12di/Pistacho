@@ -14,13 +14,14 @@
     <meta name="twitter:card" content="summary_large_image">
     <title data-i18n="ratePage.title">发布雪茄点评</title>
     <link rel="icon" type="image/png" href="Certifiedstamp.png">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#F8F6F2">
+    <link rel="stylesheet" href="styles/tailwind.min.css">
+    <link rel="stylesheet" href="styles/pistacho-luxury.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
-
-    <script src="https://unpkg.com/i18next/i18next.min.js"></script>
-    <script src="https://unpkg.com/i18next-http-backend/i18nextHttpBackend.min.js"></script>
-    <script src="https://unpkg.com/i18next-browser-languagedetector/i18nextBrowserLanguageDetector.min.js"></script>
+    <script src="scripts/app-bridge.js"></script>
+    <script src="scripts/i18n-local.js"></script>
     <script type="module" src="scripts/navbar.js"></script>
 
     <script>
@@ -125,29 +126,29 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 font-sans antialiased text-gray-800">
-    <div class="px-4 sm:px-6 lg:px-8 pt-4">
-        <div class="mx-auto max-w-7xl">
-            <div data-include-nav data-active="rate" data-language="flags"></div>
-        </div>
-    </div>
+<body class="bg-[#F8F6F2] font-sans antialiased text-[#1A1A18]">
+    <div data-include-nav data-active="rate" data-language="flags"></div>
     <div id="app-container" class="max-w-4xl mx-auto p-4 md:p-8">
-        <!-- Header with Score Display -->
-        <header class="mb-6 sm:mb-8 p-4 sm:p-6 bg-indigo-700 text-white rounded-xl shadow-2xl">
+        <!-- Quiet Luxury Obsidian & Champagne Score Header -->
+        <header class="mb-6 sm:mb-8 p-5 sm:p-7 bg-[#1A1A18] text-[#F8F6F2] border border-[#B5945B]/50">
              <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
-                 <div> <h1 id="app-title-display" class="text-2xl sm:text-3xl font-extrabold mb-1">雪茄评分应用</h1> <p id="app-description-display" class="text-indigo-200 text-sm max-w-lg">正在加载描述...</p> </div>
+                 <div>
+                     <div class="text-[11px] tracking-[0.22em] uppercase text-[#E2C792] mb-1.5">Pistacho Tasting Sheet</div>
+                     <h1 id="app-title-display" class="font-serif-luxury text-2xl sm:text-3xl font-semibold mb-1 text-[#F8F6F2]">雪茄评分应用</h1>
+                     <p id="app-description-display" class="text-[#C8C2B8] text-xs sm:text-sm max-w-lg">正在加载描述...</p>
+                 </div>
                  <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:justify-end"> <div id="admin-links-container" class="flex items-center gap-2"></div> </div>
              </div>
              <!-- Score and Progress Bar -->
-             <div class="mt-4 sm:mt-6 bg-black bg-opacity-20 p-4 rounded-lg">
+             <div class="mt-5 sm:mt-6 bg-white/5 border border-[#B5945B]/30 p-4">
                  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                      <div>
-                        <p class="text-sm font-medium text-indigo-200" data-i18n="ratePage.currentScore">当前得分</p>
-                        <div class="flex items-baseline"> <span id="current-score-display" class="text-4xl sm:text-6xl font-black leading-none">0.00</span> <span class="text-base sm:text-lg font-medium text-indigo-200 ml-2">/ <span id="total-weight-max-display">0</span></span> </div>
+                        <p class="text-xs tracking-[0.15em] uppercase text-[#E2C792]" data-i18n="ratePage.currentScore">当前得分</p>
+                        <div class="flex items-baseline mt-1"> <span id="current-score-display" class="text-4xl sm:text-5xl font-semibold tabular-nums leading-none text-[#F8F6F2]">0.00</span> <span class="text-sm sm:text-base font-normal text-[#C8C2B8] ml-2 tabular-nums">/ <span id="total-weight-max-display">0</span></span> </div>
                      </div>
                      <div class="text-right sm:text-right">
-                        <p class="text-sm font-medium text-indigo-200" data-i18n="ratePage.itemsRated">已评项目</p>
-                        <p id="progress-text" class="font-bold text-base sm:text-lg">0 / 0</p>
+                        <p class="text-xs tracking-[0.15em] uppercase text-[#E2C792]" data-i18n="ratePage.itemsRated">已评项目</p>
+                        <p id="progress-text" class="font-medium tabular-nums text-base sm:text-lg text-[#F8F6F2]">0 / 0</p>
                      </div>
                  </div>
                  <div class="w-full bg-indigo-900 rounded-full h-2.5 mt-2"> <div id="progress-bar" class="bg-green-400 h-2.5 rounded-full transition-width duration-500" style="width: 0%"></div> </div>

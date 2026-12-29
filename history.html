@@ -14,11 +14,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <title data-i18n="historyPage.title">我的评分</title>
     <link rel="icon" type="image/png" href="Certifiedstamp.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script src="https://unpkg.com/i18next/i18next.min.js"></script>
-    <script src="https://unpkg.com/i18next-http-backend/i18nextHttpBackend.min.js"></script>
-    <script src="https://unpkg.com/i18next-browser-languagedetector/i18nextBrowserLanguageDetector.min.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#F8F6F2">
+    <link rel="stylesheet" href="styles/tailwind.min.css">
+    <link rel="stylesheet" href="styles/pistacho-luxury.css">
+    <script src="scripts/app-bridge.js"></script>
+    <script src="scripts/i18n-local.js"></script>
     <script type="module" src="scripts/navbar.js"></script>
 
     <script>
@@ -103,15 +104,12 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 font-sans">
-    <div class="px-4 sm:px-6 lg:px-8 pt-4">
-        <div class="mx-auto max-w-7xl">
-            <div data-include-nav data-active="history" data-language="flags"></div>
-        </div>
-    </div>
+<body class="bg-[#F8F6F2] font-sans">
+    <div data-include-nav data-active="history" data-language="flags"></div>
     <div class="max-w-4xl mx-auto p-4 md:p-8">
-        <header class="mb-6">
-            <h1 id="history-title" class="text-4xl font-extrabold text-gray-800" data-i18n="historyPage.title">我的评分</h1>
+        <header class="lux-hero mb-6">
+            <div class="lux-eyebrow mb-2">Personal Archive</div>
+            <h1 id="history-title" class="font-serif-luxury text-2xl sm:text-3xl font-semibold text-[#1A1A18]" data-i18n="historyPage.title">我的评分</h1>
         </header>
 
         <div id="login-prompt" class="hidden text-center p-6 bg-yellow-100 text-yellow-800 rounded-lg shadow mb-8">
