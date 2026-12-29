@@ -1295,7 +1295,7 @@ Check out the full rating on www.pista-cho.com
 
              normalizedImages.forEach(key => {
                  const imageUrl = `/api/image/${key}`;
-                 const fallbackImg = window.PistachoApp ? window.PistachoApp.getPlaceholderImage(ratingData?.cigarInfo?.name || 'PISTACHO') : '';
+                 const fallbackImg = window.PistachoApp ? window.PistachoApp.getPlaceholderImage(resultsData?.cigarInfo?.name || 'PISTACHO') : '';
                  const imgElement = `<img src="${imageUrl}" alt="${i18next.t('common.cigarImageAlt')}" crossorigin="anonymous" class="main-swiper-image" loading="lazy" decoding="async" fetchpriority="low" width="400" height="533" onerror="this.src='${fallbackImg}'; this.onerror=null;">`;
                  mainWrapper.innerHTML += `<div class="swiper-slide">${imgElement}</div>`;
                  thumbWrapper.innerHTML += `<div class="swiper-slide thumbnail-slide">${imgElement}</div>`;
