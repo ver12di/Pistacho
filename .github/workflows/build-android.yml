@@ -64,11 +64,14 @@ jobs:
           retention-days: 30
 
       - name: Upload APK to Cloudflare R2 (China-direct download)
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare R2 secrets not configured yet; skipping R2 upload (APK is still available in GitHub Actions Artifacts)."
+            exit 0
+          fi
           npx wrangler r2 object put pistacho/downloads/Pistacho-android.apk \
             --file=Pistacho-android.apk \
             --content-type="application/vnd.android.package-archive" \
