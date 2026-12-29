@@ -425,3 +425,7 @@ textarea:focus {
   border-radius: 9999px;
   background-color: var(--danger);
 }
+
+html.is-native-app .hide-in-app {
+  display: none !important;
+}

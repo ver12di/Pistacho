@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'rate.html'
+      - 'results.html'
+      - 'history.html'
+      - 'certified.html'
+      - 'contact.html'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'scripts/**'
+      - 'styles/**'
+      - 'partials/**'
+      - 'vendor/**'
+      - 'locales/**'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & bundle web assets
+        run: |
+          npm install
+          npm run prepare:app
+
+      - name: Initialize Capacitor Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Android APK (Debug signed, ready to install)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Pistacho-android.apk
+
+      - name: Upload APK as GitHub Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pistacho-android-apk
+          path: Pistacho-android.apk
+          retention-days: 30
+
+      - name: Upload APK to Cloudflare R2 (China-direct download)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler r2 object put pistacho/downloads/Pistacho-android.apk \
+            --file=Pistacho-android.apk \
+            --content-type="application/vnd.android.package-archive" \
+            --remote

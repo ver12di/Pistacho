@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="下载 Pistacho 安卓与苹果移动端客户端，中国大陆免翻墙直连访问雪茄品鉴社区。">
+    <title>下载 App - Pistacho</title>
+    <link rel="icon" type="image/png" href="Certifiedstamp.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#F8F6F2">
+    <link rel="stylesheet" href="styles/tailwind.min.css">
+    <link rel="stylesheet" href="styles/pistacho-luxury.css">
+    <script src="scripts/app-bridge.js"></script>
+    <script src="scripts/i18n-local.js"></script>
+    <script type="module" src="scripts/navbar.js"></script>
+</head>
+<body class="bg-[#F8F6F2] font-sans antialiased text-[#1A1A18]">
+    <div data-include-nav data-active="app" data-language="flags"></div>
+
+    <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+        <section class="lux-hero">
+            <div class="lux-eyebrow mb-2">Mobile Client · 大陆直连</div>
+            <h1 class="font-serif-luxury text-2xl sm:text-3xl font-semibold tracking-wide text-[#1A1A18]">Pistacho 移动端 App</h1>
+            <p class="mt-2 text-xs sm:text-sm text-[#6E6A63] max-w-2xl">
+                专为移动品鉴场景打造，全量静态资源本地打包、免翻墙直连访问，随时随地记录每一支雪茄的风味与评分。
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Android 客户端卡片 -->
+            <section class="bg-white border border-[#E6E0D4] p-6 sm:p-7 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs tracking-[0.16em] uppercase text-[#8E703E] font-medium">Android APK</span>
+                        <span id="apk-status-badge" class="text-[11px] px-2 py-0.5 border border-[#E6E0D4] bg-[#FAF7F0] text-[#6E6A63]">检测安装包状态...</span>
+                    </div>
+                    <h2 class="font-serif-luxury text-xl font-semibold text-[#1A1A18]">安卓客户端（官方直连包）</h2>
+                    <p class="text-xs leading-relaxed text-[#6E6A63]">
+                        通过 <code>pista-cho.com</code> 直连下载，无需 Google Play 或翻墙工具，支持华为、小米、OPPO、vivo、三星等所有主流安卓机型。
+                    </p>
+                    <div id="apk-meta" class="text-xs text-[#9A958C] tabular-nums"></div>
+                </div>
+
+                <div class="space-y-4">
+                    <a id="android-download-btn" href="/api/download/android" download="Pistacho-android.apk"
+                       class="block w-full text-center py-3 px-5 bg-[#1A1A18] text-[#F8F6F2] text-xs tracking-[0.16em] uppercase font-medium hover:bg-[#8E703E] transition">
+                        下载 Android 安装包 (.apk)
+                    </a>
+                    <div class="border-t border-[#E6E0D4] pt-4 text-xs text-[#6E6A63] space-y-1.5">
+                        <div class="font-medium text-[#1A1A18]">安装指引（约 15 秒）：</div>
+                        <p>1. 点击上方按钮下载 <code>Pistacho-android.apk</code>（微信内请点右上角「在浏览器打开」）。</p>
+                        <p>2. 点击下载完成的 APK 文件，如提示“未知来源应用”，点击「允许」继续安装。</p>
+                        <p>3. 安装完成后即可在桌面打开 Pistacho，使用原账号直接登录。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- iOS 客户端卡片 -->
+            <section class="bg-white border border-[#E6E0D4] p-6 sm:p-7 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs tracking-[0.16em] uppercase text-[#8E703E] font-medium">iOS · iPhone / iPad</span>
+                        <span class="text-[11px] px-2 py-0.5 border border-[#E6E0D4] bg-[#FAF7F0] text-[#8E703E]">立即可用</span>
+                    </div>
+                    <h2 class="font-serif-luxury text-xl font-semibold text-[#1A1A18]">苹果移动端（Safari 全屏版）</h2>
+                    <p class="text-xs leading-relaxed text-[#6E6A63]">
+                        iOS App Store 正式版筹备中。目前你可以通过 Safari 一键添加到主屏幕，获得无地址栏的全屏原生级体验。
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="border-t border-[#E6E0D4] pt-4 text-xs text-[#6E6A63] space-y-1.5">
+                        <div class="font-medium text-[#1A1A18]">iPhone 安装步骤：</div>
+                        <p>1. 使用苹果自带 <strong>Safari 浏览器</strong> 打开 <code>https://www.pista-cho.com</code>。</p>
+                        <p>2. 点击底部中间的 <strong>分享图标（方框向上箭头）</strong>。</p>
+                        <p>3. 向下滑动选择 <strong>「添加到主屏幕」</strong> → 点击右上角「添加」即可。</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (async function checkApkStatus() {
+            const badge = document.getElementById('apk-status-badge');
+            const meta = document.getElementById('apk-meta');
+            const btn = document.getElementById('android-download-btn');
+            try {
+                const res = await fetch('/api/download/android', { method: 'HEAD' });
+                if (res.ok) {
+                    const sizeBytes = Number(res.headers.get('Content-Length') || 0);
+                    const lastMod = res.headers.get('Last-Modified');
+                    const sizeMb = sizeBytes ? (sizeBytes / (1024 * 1024)).toFixed(2) + ' MB' : '';
+                    badge.textContent = '最新版就绪 · 免翻墙';
+                    badge.className = 'text-[11px] px-2 py-0.5 border border-[#B5945B] bg-[#FAF7F0] text-[#8E703E] font-medium';
+                    if (sizeMb || lastMod) {
+                        const dateStr = lastMod ? new Date(lastMod).toLocaleDateString('zh-CN') : '';
+                        meta.textContent = [sizeMb ? `文件大小：${sizeMb}` : '', dateStr ? `更新日期：${dateStr}` : ''].filter(Boolean).join(' · ');
+                    }
+                } else {
+                    badge.textContent = '安装包编译上传中';
+                    meta.textContent = '首次 Android APK 正在云端编译，上传至 R2 后刷新本页即可下载。';
+                    btn.classList.add('opacity-60');
+                }
+            } catch (e) {
+                badge.textContent = '点击直接尝试下载';
+            }
+        })();
+    </script>
+</body>
+</html>
