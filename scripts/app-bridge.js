@@ -1,22 +1,34 @@
 /**
  * Pistacho Cross-Platform App & China-Direct Runtime Bridge
- * - Transparently routes /api/* calls to configured production API origin inside Capacitor iOS/Android Apps
+ * - Detects Capacitor iOS (capacitor://localhost) and Android (https://localhost) reliably
+ * - Routes all /api/* fetch, XHR, <img> src/srcset, and CSS background-image requests to https://www.pista-cho.com
  * - Persists auth tokens across iOS/Android App restarts (localStorage <-> sessionStorage sync)
  * - Provides offline-safe SVG placeholder (no external placehold.co dependency)
- * - Exposes safe-area & native platform helpers
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_PROD_API_ORIGIN = 'https://pista-cho.com';
+  const DEFAULT_PROD_API_ORIGIN = 'https://www.pista-cho.com';
 
   function isNativeApp() {
     try {
       if (global.Capacitor && typeof global.Capacitor.isNativePlatform === 'function') {
-        return !!global.Capacitor.isNativePlatform();
+        if (global.Capacitor.isNativePlatform()) return true;
       }
-      const proto = global.location && global.location.protocol;
-      return proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:';
+      const loc = global.location;
+      if (!loc) return false;
+      const proto = loc.protocol;
+      const host = loc.hostname;
+      const port = loc.port;
+      // iOS Capacitor / Ionic / file scheme
+      if (proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:') {
+        return true;
+      }
+      // Android Capacitor default server runs on https://localhost (no custom dev port)
+      if ((proto === 'https:' || proto === 'http:') && host === 'localhost' && !port) {
+        return true;
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -33,6 +45,48 @@
       return DEFAULT_PROD_API_ORIGIN;
     }
     return '';
+  }
+
+  function resolveApiUrl(urlOrPath) {
+    if (typeof urlOrPath !== 'string' || !urlOrPath) return urlOrPath;
+    const apiOrigin = getApiOrigin();
+    if (!apiOrigin) return urlOrPath;
+
+    if (urlOrPath.startsWith('/api/')) {
+      return apiOrigin + urlOrPath;
+    }
+    try {
+      const locOrigin = global.location && global.location.origin;
+      if (locOrigin && urlOrPath.startsWith(locOrigin + '/api/')) {
+        return apiOrigin + urlOrPath.slice(locOrigin.length);
+      }
+    } catch (_) {}
+    return urlOrPath;
+  }
+
+  function resolveSrcSet(srcset) {
+    if (typeof srcset !== 'string' || !srcset) return srcset;
+    const apiOrigin = getApiOrigin();
+    if (!apiOrigin) return srcset;
+    return srcset
+      .split(',')
+      .map(function (entry) {
+        const trimmed = entry.trim();
+        if (!trimmed) return trimmed;
+        const parts = trimmed.split(/\s+/);
+        parts[0] = resolveApiUrl(parts[0]);
+        return parts.join(' ');
+      })
+      .join(', ');
+  }
+
+  function resolveInlineStyle(styleText) {
+    if (typeof styleText !== 'string' || styleText.indexOf('/api/') === -1) return styleText;
+    const apiOrigin = getApiOrigin();
+    if (!apiOrigin) return styleText;
+    return styleText.replace(/url\((['"]?)(\/api\/[^)'"]+)\1\)/g, function (_m, q, p) {
+      return 'url(' + q + apiOrigin + p + q + ')';
+    });
   }
 
   // 1. Sync auth session across localStorage <-> sessionStorage so App users stay logged in
@@ -66,30 +120,139 @@
     } catch (_) {}
   }
 
-  // 2. Patch fetch() when running inside Capacitor App so relative /api/* paths hit Cloudflare API cleanly
-  function patchApiFetch() {
+  // 2. Patch fetch() and XHR when running inside Capacitor App so /api/* hits https://www.pista-cho.com
+  function patchNetwork() {
     const apiOrigin = getApiOrigin();
-    if (!apiOrigin || typeof global.fetch !== 'function') return;
+    if (!apiOrigin) return;
 
-    const nativeFetch = global.fetch.bind(global);
-    global.fetch = function (input, init) {
-      try {
-        if (typeof input === 'string' && input.startsWith('/api/')) {
-          input = apiOrigin + input;
-        } else if (input instanceof URL && input.pathname.startsWith('/api/') && input.origin === global.location.origin) {
-          input = apiOrigin + input.pathname + input.search;
-        } else if (input && typeof input === 'object' && typeof input.url === 'string') {
-          const parsed = new URL(input.url);
-          if (parsed.pathname.startsWith('/api/') && parsed.origin === global.location.origin) {
-            input = new Request(apiOrigin + parsed.pathname + parsed.search, input);
+    if (typeof global.fetch === 'function') {
+      const nativeFetch = global.fetch.bind(global);
+      global.fetch = function (input, init) {
+        try {
+          if (typeof input === 'string') {
+            input = resolveApiUrl(input);
+          } else if (input instanceof URL) {
+            if (input.pathname.startsWith('/api/') && input.origin === global.location.origin) {
+              input = apiOrigin + input.pathname + input.search;
+            }
+          } else if (input && typeof input === 'object' && typeof input.url === 'string') {
+            const rewritten = resolveApiUrl(input.url);
+            if (rewritten !== input.url) {
+              input = new Request(rewritten, input);
+            }
           }
+        } catch (_) {}
+        return nativeFetch(input, init);
+      };
+    }
+
+    if (global.XMLHttpRequest && global.XMLHttpRequest.prototype && global.XMLHttpRequest.prototype.open) {
+      const origOpen = global.XMLHttpRequest.prototype.open;
+      global.XMLHttpRequest.prototype.open = function (method, url) {
+        if (typeof url === 'string') {
+          arguments[1] = resolveApiUrl(url);
         }
-      } catch (_) {}
-      return nativeFetch(input, init);
-    };
+        return origOpen.apply(this, arguments);
+      };
+    }
   }
 
-  // 3. Offline-safe Quiet Luxury SVG placeholder (eliminates external placehold.co requests)
+  // 3. Rewrite <img src="/api/...">, srcset, and background-image url('/api/...') in Capacitor App
+  function patchDomMedia() {
+    const apiOrigin = getApiOrigin();
+    if (!apiOrigin || !global.document) return;
+
+    function rewriteNode(node) {
+      if (!node || node.nodeType !== 1) return;
+      if (node.hasAttribute && node.hasAttribute('src')) {
+        const rawSrc = node.getAttribute('src');
+        const fixedSrc = resolveApiUrl(rawSrc);
+        if (fixedSrc !== rawSrc) node.setAttribute('src', fixedSrc);
+      }
+      if (node.hasAttribute && node.hasAttribute('srcset')) {
+        const rawSrcSet = node.getAttribute('srcset');
+        const fixedSrcSet = resolveSrcSet(rawSrcSet);
+        if (fixedSrcSet !== rawSrcSet) node.setAttribute('srcset', fixedSrcSet);
+      }
+      if (node.hasAttribute && node.hasAttribute('style')) {
+        const rawStyle = node.getAttribute('style');
+        const fixedStyle = resolveInlineStyle(rawStyle);
+        if (fixedStyle !== rawStyle) node.setAttribute('style', fixedStyle);
+      }
+    }
+
+    function rewriteTree(root) {
+      if (!root || root.nodeType !== 1) return;
+      rewriteNode(root);
+      if (root.querySelectorAll) {
+        const list = root.querySelectorAll('[src^="/api/"], [srcset*="/api/"], [style*="/api/"]');
+        for (let i = 0; i < list.length; i++) {
+          rewriteNode(list[i]);
+        }
+      }
+    }
+
+    // Intercept setAttribute for immediate rewriting before browser fetches localhost
+    if (global.Element && global.Element.prototype && global.Element.prototype.setAttribute) {
+      const origSetAttr = global.Element.prototype.setAttribute;
+      global.Element.prototype.setAttribute = function (name, value) {
+        if (typeof name === 'string' && typeof value === 'string') {
+          const lower = name.toLowerCase();
+          if (lower === 'src') value = resolveApiUrl(value);
+          else if (lower === 'srcset') value = resolveSrcSet(value);
+          else if (lower === 'style') value = resolveInlineStyle(value);
+        }
+        return origSetAttr.call(this, name, value);
+      };
+    }
+
+    // Intercept HTMLImageElement.prototype.src property assignments
+    if (global.HTMLImageElement && global.HTMLImageElement.prototype) {
+      const desc = Object.getOwnPropertyDescriptor(global.HTMLImageElement.prototype, 'src');
+      if (desc && desc.set && desc.configurable) {
+        Object.defineProperty(global.HTMLImageElement.prototype, 'src', {
+          configurable: true,
+          enumerable: desc.enumerable,
+          get: desc.get,
+          set: function (val) {
+            return desc.set.call(this, resolveApiUrl(val));
+          }
+        });
+      }
+    }
+
+    // Observe innerHTML insertions across all pages
+    if (typeof global.MutationObserver === 'function') {
+      const observer = new global.MutationObserver(function (mutations) {
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === 'childList') {
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              rewriteTree(m.addedNodes[j]);
+            }
+          } else if (m.type === 'attributes') {
+            rewriteNode(m.target);
+          }
+        }
+      });
+      observer.observe(global.document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['src', 'srcset', 'style']
+      });
+    }
+
+    if (global.document.readyState === 'loading') {
+      global.document.addEventListener('DOMContentLoaded', function () {
+        rewriteTree(global.document.body);
+      });
+    } else if (global.document.body) {
+      rewriteTree(global.document.body);
+    }
+  }
+
+  // 4. Offline-safe Quiet Luxury SVG placeholder (eliminates external placehold.co requests)
   function createPlaceholderSvg(label) {
     const safeLabel = String(label || 'PISTACHO').slice(0, 24).replace(/[<>&"']/g, '');
     const svg =
@@ -103,7 +266,8 @@
   }
 
   hydrateAuthStorage();
-  patchApiFetch();
+  patchNetwork();
+  patchDomMedia();
 
   if (isNativeApp() && global.document && global.document.documentElement) {
     global.document.documentElement.classList.add('is-native-app');
@@ -112,13 +276,8 @@
   global.PistachoApp = {
     isNativeApp: isNativeApp,
     getApiOrigin: getApiOrigin,
-    resolveApiUrl: function (path) {
-      const origin = getApiOrigin();
-      if (origin && typeof path === 'string' && path.startsWith('/')) {
-        return origin + path;
-      }
-      return path;
-    },
+    resolveApiUrl: resolveApiUrl,
+    resolveImageUrl: resolveApiUrl,
     getPlaceholderImage: createPlaceholderSvg,
     clearAuth: function () {
       try {
