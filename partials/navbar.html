@@ -1,11 +1,11 @@
 <nav class="lux-nav relative">
     <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-        <div class="flex h-16 items-center gap-3">
-            <a href="/index.html" class="flex items-center gap-3 text-[#1A1A18] no-underline" aria-label="Pistacho">
-                <img src="/Certifiedstamp.png" alt="Pistacho logo" class="h-9 w-9 rounded-full border border-[#E6E0D4] bg-white object-cover" width="36" height="36" decoding="async" fetchpriority="high" />
+        <div class="flex h-14 md:h-16 items-center justify-between gap-2 sm:gap-3">
+            <a href="/index.html" class="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3 text-[#1A1A18] no-underline" aria-label="Pistacho">
+                <img src="/Certifiedstamp.png" alt="Pistacho logo" class="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-full border border-[#E6E0D4] bg-white object-cover" width="36" height="36" decoding="async" fetchpriority="high" />
                 <span class="flex flex-col leading-tight">
-                    <span class="font-serif-luxury text-base sm:text-lg font-semibold tracking-[0.18em] text-[#1A1A18]" data-i18n="nav.title">PISTACHO</span>
-                    <span class="hidden text-[11px] tracking-[0.08em] text-[#9A958C] sm:block" data-i18n="nav.subtitle">雪茄爱好者的全球评分社区</span>
+                    <span class="font-serif-luxury text-sm sm:text-lg font-semibold tracking-[0.12em] sm:tracking-[0.18em] text-[#1A1A18] whitespace-nowrap" data-i18n="nav.title">PISTACHO</span>
+                    <span class="hidden text-[11px] tracking-[0.08em] text-[#9A958C] sm:block whitespace-nowrap" data-i18n="nav.subtitle">雪茄爱好者的全球评分社区</span>
                 </span>
             </a>
 
@@ -26,16 +26,18 @@
                 <a href="/cigar_rating_config.html" id="config-admin-link" data-nav-target="config" data-i18n="nav.configAdmin" data-active-classes="lux-nav-link-active" data-inactive-classes="lux-nav-link" class="hidden lux-nav-link">评分配置</a>
             </div>
 
-            <div class="ml-auto flex items-center gap-2 sm:gap-3">
-                <a href="/rate.html" data-nav-target="rate" data-i18n="nav.rate" data-active-classes="lux-cta-rate" data-inactive-classes="lux-cta-rate" class="hidden md:inline-flex lux-cta-rate">去评分</a>
-                <div id="language-flags" class="hidden items-center gap-1 text-xs font-medium"></div>
-                <select id="language-switcher" class="hidden h-8 px-2.5 text-xs font-medium">
-                    <option value="zh">简体中文</option>
-                    <option value="en">English</option>
-                    <option value="es">Español</option>
-                </select>
-                <div id="login-status-container" class="flex items-center gap-2 text-xs font-medium text-[#6E6A63]"></div>
-                <button id="menu-toggle" class="inline-flex h-9 w-9 items-center justify-center border border-[#E6E0D4] bg-white text-[#1A1A18] transition hover:border-[#B5945B] md:hidden" aria-label="Toggle navigation" aria-expanded="false">
+            <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+                <a href="/rate.html" data-nav-target="rate" data-i18n="nav.rate" data-active-classes="lux-cta-rate lux-nav-rate-desktop" data-inactive-classes="lux-cta-rate lux-nav-rate-desktop" class="lux-cta-rate lux-nav-rate-desktop">去评分</a>
+                <div id="desktop-lang-slot" class="hidden md:flex items-center">
+                    <div id="language-flags" class="hidden items-center gap-1 text-xs font-medium"></div>
+                    <select id="language-switcher" class="hidden h-8 px-2.5 text-xs font-medium">
+                        <option value="zh">简体中文</option>
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                    </select>
+                </div>
+                <div id="login-status-container" class="flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs font-medium text-[#6E6A63]"></div>
+                <button id="menu-toggle" class="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center border border-[#E6E0D4] bg-white text-[#1A1A18] transition hover:border-[#B5945B] md:hidden" aria-label="Toggle navigation" aria-expanded="false">
                     <svg class="h-4 w-4" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 7h16M4 12h16M4 17h16" />
                     </svg>
@@ -43,8 +45,12 @@
             </div>
         </div>
 
-        <!-- Mobile Collapsible Drawer (Secondary & Admin Links) -->
-        <div id="mobile-nav-drawer" class="hidden border-t border-[#E6E0D4] py-3 flex-col gap-1 md:hidden">
+        <!-- Mobile Collapsible Drawer (Language + Secondary & Admin Links) -->
+        <div id="mobile-nav-drawer" class="hidden border-t border-[#E6E0D4] py-3 flex-col gap-2 md:hidden">
+            <div class="flex items-center justify-between px-2 py-1.5 border-b border-[#E6E0D4]/70 pb-2.5">
+                <span class="text-[11px] tracking-[0.14em] uppercase text-[#9A958C]">Language · 语言</span>
+                <div id="mobile-lang-slot" class="flex items-center gap-1"></div>
+            </div>
             <a href="/app.html" data-nav-target="app" class="block px-2 py-2 text-xs tracking-wider text-[#8E703E] font-medium hide-in-app">下载 Android / iOS App</a>
             <a href="/contact.html" data-nav-target="contact" data-i18n="nav.contact" class="block px-2 py-2 text-xs tracking-wider text-[#6E6A63]">联系管理员</a>
             <a href="/role_management.html" data-mobile-admin="roles" data-i18n="nav.userAdmin" class="hidden block px-2 py-2 text-xs tracking-wider text-[#6E6A63]">用户管理</a>

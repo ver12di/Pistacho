@@ -107,6 +107,8 @@ function setActiveLink(nav, activeTarget) {
 function configureLanguageControls(nav, mode) {
     const flagContainer = nav.querySelector('#language-flags');
     const switcher = nav.querySelector('#language-switcher');
+    const desktopSlot = nav.querySelector('#desktop-lang-slot');
+    const mobileSlot = nav.querySelector('#mobile-lang-slot');
 
     if (flagContainer) flagContainer.classList.remove('hidden');
     if (switcher) switcher.classList.remove('hidden');
@@ -122,6 +124,21 @@ function configureLanguageControls(nav, mode) {
             if (switcher) switcher.classList.add('hidden');
             break;
     }
+
+    // Relocate language controls into mobile drawer on <768px so the mobile header stays clean
+    const syncLangSlot = () => {
+        if (!desktopSlot || !mobileSlot) return;
+        const isMobile = window.innerWidth < 768;
+        const targetSlot = isMobile ? mobileSlot : desktopSlot;
+        if (flagContainer && flagContainer.parentElement !== targetSlot) {
+            targetSlot.appendChild(flagContainer);
+        }
+        if (switcher && switcher.parentElement !== targetSlot) {
+            targetSlot.appendChild(switcher);
+        }
+    };
+    syncLangSlot();
+    window.addEventListener('resize', syncLangSlot);
 }
 
 function setupMobileToggle(nav) {
