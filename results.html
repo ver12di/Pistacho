@@ -1378,20 +1378,34 @@ Check out the full rating on www.pista-cho.com
                 return null;
             }
 
+            const withTimeout = (promise, ms, label) => Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out`)), ms))
+            ]);
+
             const coverImagePromise = new Promise((resolve, reject) => {
                 if (isImageLoaded(coverImageElement)) { resolve(); }
                 else if (!coverImageElement.src || coverImageElement.src.includes('placehold.co')) { resolve('no-cover'); }
-                else { coverImageElement.onload = resolve; coverImageElement.onerror = () => reject(new Error('Cover image failed to load for share card.')); }
+                else if (coverImageElement.complete && coverImageElement.naturalWidth === 0) {
+                    reject(new Error('Cover image failed to load for share card.'));
+                } else {
+                    coverImageElement.addEventListener('load', () => resolve(), { once: true });
+                    coverImageElement.addEventListener('error', () => reject(new Error('Cover image failed to load for share card.')), { once: true });
+                }
             });
             const qrCodeImagePromise = new Promise((resolve, reject) => {
                  const qrImg = qrCodeContainer.querySelector('img');
                  if (isImageLoaded(qrImg)) { resolve(); }
-                 else if (qrImg) { qrImg.onload = resolve; qrImg.onerror = () => reject(new Error('QR code image failed to load for share card.')); }
-                 else { resolve('no-qr-img'); }
+                 else if (qrImg && qrImg.complete && qrImg.naturalWidth === 0) { resolve('qr-canvas-fallback'); }
+                 else if (qrImg && qrImg.src) {
+                     qrImg.addEventListener('load', () => resolve(), { once: true });
+                     qrImg.addEventListener('error', () => resolve('qr-error-fallback'), { once: true });
+                 } else { resolve('no-qr-img'); }
             });
 
             const statusElement = document.getElementById('loading-indicator');
             let shareCardOriginalStyles = null;
+            let captureSucceeded = false;
 
             try {
                  if (statusElement) {
@@ -1400,7 +1414,11 @@ Check out the full rating on www.pista-cho.com
                  }
 
                  console.log("Waiting for share card images (cover & QR)...");
-                const [coverStatus] = await Promise.all([coverImagePromise, qrCodeImagePromise]);
+                const [coverStatus] = await withTimeout(
+                    Promise.all([coverImagePromise, qrCodeImagePromise]),
+                    10000,
+                    'Share card images load'
+                );
                  console.log("Share card images ready.");
                  applyShareCardLayoutFromImage(coverImageElement);
 
@@ -1435,9 +1453,19 @@ Check out the full rating on www.pista-cho.com
                 shareCardElement.style.zIndex = '-1';
                 shareCardElement.style.opacity = '1';
 
-                await new Promise(resolve => setTimeout(resolve, 300));
+                await new Promise(resolve => setTimeout(resolve, 250));
 
-                const canvas = await html2canvasInstance(shareCardElement, { useCORS: true, allowTaint: true, scale: 2 });
+                const isMobileOrApp = (window.PistachoApp && window.PistachoApp.isNativeApp && window.PistachoApp.isNativeApp()) || window.innerWidth < 768;
+                const canvas = await withTimeout(
+                    html2canvasInstance(shareCardElement, {
+                        useCORS: true,
+                        allowTaint: false,
+                        scale: isMobileOrApp ? 1 : 2,
+                        imageTimeout: 10000
+                    }),
+                    15000,
+                    'html2canvas render'
+                );
 
                  let imageSrc = null;
                  let objectUrl = null;
@@ -1461,6 +1489,7 @@ Check out the full rating on www.pista-cho.com
                      imageSrc = canvas.toDataURL('image/png');
                  }
 
+                 captureSucceeded = true;
                  return { imageSrc, blob, objectUrl };
 
             } catch (error) {
@@ -1483,7 +1512,11 @@ Check out the full rating on www.pista-cho.com
                  shareCardElement.style.removeProperty('opacity');
                  shareCardElement.style.visibility = 'hidden';
                  if (statusElement) {
-                     setTimeout(() => { statusElement.classList.add('hidden'); }, 3000);
+                     if (captureSucceeded) {
+                         statusElement.classList.add('hidden');
+                     } else {
+                         setTimeout(() => { statusElement.classList.add('hidden'); }, 2500);
+                     }
                  }
             }
         }
@@ -1817,8 +1850,10 @@ Check out the full rating on www.pista-cho.com
             }
 
             const shareCardImage = document.getElementById('share-card-image');
-            const coverUrl = imageUrls.length > 0 ? `/api/image/${imageUrls[0]}` : null;
+            const rawCoverUrl = imageUrls.length > 0 ? `/api/image/${imageUrls[0]}` : null;
+            const coverUrl = rawCoverUrl && window.PistachoApp ? window.PistachoApp.resolveApiUrl(rawCoverUrl) : rawCoverUrl;
             if (shareCardImage) {
+                  shareCardImage.crossOrigin = 'anonymous';
                   shareCardImage.loading = 'eager';
                   shareCardImage.decoding = 'async';
                   shareCardImage.removeAttribute('loading');
