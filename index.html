@@ -424,7 +424,7 @@
 
         // --- Authentication ---
         window.login = function() {
-            const redirectUri = window.location.origin;
+            const redirectUri = window.PistachoApp ? window.PistachoApp.getAuthRedirectUri(window.location.origin) : window.location.origin;
             const authorizeUrl = new URL('/oidc/auth', AUTHING_HOST);
             authorizeUrl.search = new URLSearchParams({
                 client_id: AUTHING_APP_ID,
@@ -433,17 +433,30 @@
                 scope: 'openid profile email phone',
                 state: Math.random().toString(36).substring(2)
             }).toString();
-            window.location.href = authorizeUrl.toString();
+            if (window.PistachoApp && window.PistachoApp.openAuthUrl) {
+                window.PistachoApp.openAuthUrl(authorizeUrl.toString());
+            } else {
+                window.location.href = authorizeUrl.toString();
+            }
         }
 
         window.logout = function() {
+            const redirectUri = window.PistachoApp ? window.PistachoApp.getAuthRedirectUri(window.location.origin) : window.location.origin;
             const logoutUrl = new URL('/oidc/session/end', AUTHING_HOST);
             logoutUrl.search = new URLSearchParams({
-                post_logout_redirect_uri: window.location.origin
+                post_logout_redirect_uri: redirectUri
             }).toString();
-            sessionStorage.removeItem('userInfo');
-            sessionStorage.removeItem('accessToken');
-            window.location.href = logoutUrl.toString();
+            if (window.PistachoApp && window.PistachoApp.clearAuth) {
+                window.PistachoApp.clearAuth();
+            } else {
+                sessionStorage.removeItem('userInfo');
+                sessionStorage.removeItem('accessToken');
+            }
+            if (window.PistachoApp && window.PistachoApp.isNativeApp && window.PistachoApp.isNativeApp()) {
+                window.location.reload();
+            } else {
+                window.location.href = logoutUrl.toString();
+            }
         }
 
         function renderLoginStatus(user) {
@@ -496,7 +509,7 @@
 
         async function handleOidcCallback(code) {
             try {
-                const redirectUri = window.location.origin;
+                const redirectUri = window.PistachoApp ? window.PistachoApp.getAuthRedirectUri(window.location.origin) : window.location.origin;
                 const apiUrl = new URL('/api/authing/callback', window.location.origin);
                 const response = await fetch(apiUrl, {
                     method: 'POST',

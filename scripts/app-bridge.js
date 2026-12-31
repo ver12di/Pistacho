@@ -9,6 +9,7 @@
   'use strict';
 
   const DEFAULT_PROD_API_ORIGIN = 'https://www.pista-cho.com';
+  const NATIVE_AUTH_REDIRECT_URI = 'pistacho://callback';
 
   function isNativeApp() {
     try {
@@ -265,9 +266,50 @@
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   }
 
+  // 5. Native Deep Link OAuth Handler (pistacho://callback?code=...)
+  function bindNativeDeepLink() {
+    if (!isNativeApp()) return;
+    function attach() {
+      const appPlugin = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.App;
+      if (!appPlugin || typeof appPlugin.addListener !== 'function') return false;
+      if (global.__pistachoDeepLinkBound) return true;
+      global.__pistachoDeepLinkBound = true;
+      appPlugin.addListener('appUrlOpen', function (event) {
+        try {
+          const urlStr = event && event.url;
+          if (!urlStr || !urlStr.startsWith('pistacho://callback')) return;
+          const browserPlugin = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Browser;
+          if (browserPlugin && typeof browserPlugin.close === 'function') {
+            browserPlugin.close().catch(function () {});
+          }
+          const parsed = new URL(urlStr);
+          const code = parsed.searchParams.get('code');
+          if (code) {
+            const target = new URL('/index.html', global.location.origin);
+            target.searchParams.set('code', code);
+            global.location.href = target.toString();
+          } else {
+            // Logout callback or return without code
+            global.location.href = new URL('/index.html', global.location.origin).toString();
+          }
+        } catch (err) {
+          console.error('[app-bridge] Failed to handle appUrlOpen:', err);
+        }
+      });
+      return true;
+    }
+
+    if (!attach()) {
+      global.addEventListener('DOMContentLoaded', attach);
+      setTimeout(attach, 300);
+      setTimeout(attach, 1000);
+    }
+  }
+
   hydrateAuthStorage();
   patchNetwork();
   patchDomMedia();
+  bindNativeDeepLink();
 
   if (isNativeApp() && global.document && global.document.documentElement) {
     global.document.documentElement.classList.add('is-native-app');
@@ -278,6 +320,19 @@
     getApiOrigin: getApiOrigin,
     resolveApiUrl: resolveApiUrl,
     resolveImageUrl: resolveApiUrl,
+    getAuthRedirectUri: function (webFallback) {
+      return isNativeApp() ? NATIVE_AUTH_REDIRECT_URI : (webFallback || global.location.origin);
+    },
+    openAuthUrl: function (url) {
+      const browserPlugin = isNativeApp() && global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Browser;
+      if (browserPlugin && typeof browserPlugin.open === 'function') {
+        browserPlugin.open({ url: url }).catch(function () {
+          global.location.href = url;
+        });
+      } else {
+        global.location.href = url;
+      }
+    },
     getPlaceholderImage: createPlaceholderSvg,
     clearAuth: function () {
       try {

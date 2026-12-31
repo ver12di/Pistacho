@@ -9,7 +9,9 @@
       "pista-cho.com",
       "www.pista-cho.com",
       "api.pista-cho.com",
-      "*.authing.cn"
+      "*.authing.cn",
+      "authing.cn",
+      "*.authing.co"
     ]
   },
   "ios": {

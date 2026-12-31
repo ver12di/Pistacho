@@ -44,9 +44,26 @@ jobs:
           npm install
           npm run prepare:app
 
-      - name: Initialize Capacitor Android project
+      - name: Initialize Capacitor Android project & register pistacho://callback deep link
         run: |
           npx cap add android
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const intentFilter = `
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pistacho" android:host="callback" />
+            </intent-filter>`;
+            if (!xml.includes("android:scheme=\"pistacho\"")) {
+              xml = xml.replace("</activity>", intentFilter + "\n        </activity>");
+              fs.writeFileSync(manifestPath, xml, "utf8");
+              console.log("Injected pistacho://callback intent-filter into AndroidManifest.xml");
+            }
+          '
           npx cap sync android
 
       - name: Build Android APK (Debug signed, ready to install)
